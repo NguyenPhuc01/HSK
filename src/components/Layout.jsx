@@ -9,7 +9,14 @@ export default function Layout() {
   const { open, isOpen, close } = useSidebar()
   const isVocab = Boolean(useMatch({ path: '/vocab', end: false }))
   const isWrite = Boolean(useMatch({ path: '/write', end: false }))
-  const headerSub = isVocab ? 'Học từ' : isWrite ? 'Luyện viết' : 'Giáo trình + Audio'
+  const isExams = Boolean(useMatch({ path: '/exams', end: false }))
+  const headerSub = isVocab
+    ? 'Học từ'
+    : isWrite
+      ? 'Luyện viết'
+      : isExams
+        ? 'Luyện đề'
+        : 'Giáo trình + Audio'
 
   return (
     <div className="flex h-dvh overflow-hidden bg-slate-100">

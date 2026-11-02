@@ -11,7 +11,8 @@
     "download-textbook": "node scripts/download-textbook.mjs",
     "download-workbook": "node scripts/download-workbook.mjs",
     "download-workbook-audio": "node scripts/download-workbook-audio.mjs",
-    "download-all": "npm run download-textbook && npm run download-audio && npm run download-workbook && npm run download-workbook-audio",
+    "download-exams": "node scripts/download-hsk1-exams.mjs",
+    "download-all": "npm run download-textbook && npm run download-audio && npm run download-workbook && npm run download-workbook-audio && npm run download-exams",
     "generate-icons": "node scripts/generate-pwa-icons.mjs",
     "prebuild": "node scripts/generate-pwa-icons.mjs"
   },

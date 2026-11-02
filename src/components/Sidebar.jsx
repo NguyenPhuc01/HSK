@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, useMatch } from 'react-router-dom'
-import { ArrowLeftRight, BookOpen, ClipboardList, Languages, PenLine, ScanSearch, Volume2, X } from 'lucide-react'
+import { ArrowLeftRight, BookOpen, ClipboardList, FileText, Languages, PenLine, ScanSearch, Volume2, X } from 'lucide-react'
 import { pageHasAudio, getTotalPages } from '../data/bookAudio'
 import { BOOK_LIST, getBook } from '../data/books'
 
@@ -12,6 +12,7 @@ export default function Sidebar({ onNavigate }) {
   const isWrite = Boolean(useMatch('/write') || writeMatch)
   const isRecognize = Boolean(useMatch('/recognize'))
   const isTranslate = Boolean(useMatch('/translate'))
+  const isExams = Boolean(useMatch({ path: '/exams', end: false }))
   const bookId = match?.params.bookId
   const currentPage = match ? Number(match.params.page) : null
   const book = getBook(bookId)
@@ -58,9 +59,11 @@ export default function Sidebar({ onNavigate }) {
                       ? 'Nhận diện chữ'
                       : isTranslate
                         ? 'Luyện dịch'
-                        : bookId
-                          ? `${book.shortTitle} · ${totalPages} trang`
-                          : 'Giáo trình + Học từ'}
+                        : isExams
+                          ? 'Luyện đề'
+                          : bookId
+                            ? `${book.shortTitle} · ${totalPages} trang`
+                            : 'Giáo trình + Học từ'}
               </p>
             </div>
           </div>
@@ -109,6 +112,10 @@ export default function Sidebar({ onNavigate }) {
           <NavLink to="/translate" className={linkClass} onClick={onNavigate}>
             <ArrowLeftRight size={16} />
             Luyện dịch
+          </NavLink>
+          <NavLink to="/exams" className={linkClass} onClick={onNavigate}>
+            <FileText size={16} />
+            Luyện đề
           </NavLink>
         </div>
 

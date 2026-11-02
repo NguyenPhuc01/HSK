@@ -51,7 +51,7 @@ export default defineConfig({
             options: {
               cacheName: 'hsk1-pdf',
               expiration: {
-                maxEntries: 4,
+                maxEntries: 48,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
               },
               // Chỉ cache bản đủ (200). Không cache 206 partial — tránh vỡ pdf.js.
@@ -59,12 +59,12 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/audio\/.+\.mp3$/i,
+            urlPattern: /\/(audio|exams)\/.+\.mp3$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'hsk1-audio',
               expiration: {
-                maxEntries: 120,
+                maxEntries: 140,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
               },
               cacheableResponse: { statuses: [0, 200] },

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeftRight, ArrowRight, BookOpen, ClipboardList, Languages, PenLine, ScanSearch } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, BookOpen, ClipboardList, FileText, Languages, PenLine, ScanSearch } from 'lucide-react'
+import { HSK1_EXAMS } from '../data/hsk1Exams'
 import { getTotalPages } from '../data/bookAudio'
 import { getAudioCount } from '../data/audioManifests'
 import { BOOK_LIST } from '../data/books'
@@ -82,6 +83,7 @@ export default function HomePage() {
           <WriteHomeCard />
           <RecognizeHomeCard />
           <TranslateHomeCard />
+          <ExamsHomeCard />
         </div>
       </div>
     </div>
@@ -216,6 +218,39 @@ function TranslateHomeCard() {
           className="inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
         >
           Bắt đầu dịch
+          <ArrowRight size={16} />
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function ExamsHomeCard() {
+  return (
+    <section className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-3 flex items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700">
+          <FileText size={18} />
+        </div>
+        <div>
+          <h3 className="font-bold text-slate-900">Luyện đề</h3>
+          <p className="text-xs text-slate-500">12 đề HSK 1 — PDF + nghe + đáp án</p>
+        </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-2 text-xs">
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">
+          {HSK1_EXAMS.length} đề
+        </span>
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">File nghe</span>
+      </div>
+
+      <div className="mt-auto flex flex-col gap-2">
+        <Link
+          to="/exams"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
+        >
+          Xem danh sách
           <ArrowRight size={16} />
         </Link>
       </div>

@@ -9,6 +9,9 @@ import VocabStudyPage from './pages/VocabStudyPage'
 import WritePracticePage from './pages/WritePracticePage'
 import RecognizePage from './pages/RecognizePage'
 import TranslatePage from './pages/TranslatePage'
+import ExamsPage from './pages/ExamsPage'
+import ExamPage from './pages/ExamPage'
+import ExamsGate from './components/ExamsGate'
 import AudioMapAdminPage from './pages/AudioMapAdminPage'
 import { loadLastBookId, loadReadingPage } from './hooks/useReadingProgress'
 import { textbookSections } from './data/textbookSections'
@@ -28,6 +31,10 @@ export default function App() {
               <Route path="/write/:hanzi" element={<WritePracticePage />} />
               <Route path="/recognize" element={<RecognizePage />} />
               <Route path="/translate" element={<TranslatePage />} />
+              <Route path="/exams" element={<ExamsGate />}>
+                <Route index element={<ExamsPage />} />
+                <Route path=":examId" element={<ExamPage />} />
+              </Route>
               <Route path="/read" element={<ResumeRedirect />} />
               <Route path="/read/:bookId/:page" element={<ReaderPage />} />
               <Route path="/read/:page" element={<LegacyReaderRedirect />} />
