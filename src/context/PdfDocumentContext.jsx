@@ -39,19 +39,20 @@ function PdfDocumentProviderInner({ pdfPath, loadingLabel = 'Đang mở sách…
     <PdfContext.Provider value={ctx}>
       <div className="flex h-full min-h-0 flex-col">
         {error && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-            <p className="text-sm font-medium text-rose-700">Không tải được PDF</p>
-            <p className="max-w-sm text-xs text-slate-500">
-              Mạng yếu hoặc cache lỗi. Thử lại — nếu đã từng mở thành công, lần sau sẽ lấy từ bộ nhớ
-              đệm nhanh hơn.
-            </p>
-            <button
-              type="button"
-              onClick={retry}
-              className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
-            >
-              Thử lại
-            </button>
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-2">
+              <p className="text-xs text-amber-900">
+                pdf.js lỗi (thường do cache). Đang xem bằng trình duyệt —{' '}
+                <button type="button" onClick={retry} className="font-semibold underline">
+                  thử lại
+                </button>
+              </p>
+            </div>
+            <iframe
+              src={pdfPath}
+              title="PDF"
+              className="min-h-0 w-full flex-1 border-0 bg-slate-100"
+            />
           </div>
         )}
         {!ready && !error && (
@@ -59,30 +60,32 @@ function PdfDocumentProviderInner({ pdfPath, loadingLabel = 'Đang mở sách…
             {loadingLabel}
           </div>
         )}
-        <Document
-          key={`${pdfPath}::${loadKey}`}
-          file={pdfPath}
-          options={PDF_DOCUMENT_OPTIONS}
-          loading={null}
-          error={null}
-          onLoadSuccess={({ numPages: n }) => {
-            setError(null)
-            setNumPages(n)
-          }}
-          onLoadError={(err) => {
-            console.error('[pdf] load error', pdfPath, err)
-            setNumPages(null)
-            setError(err?.message || 'Failed to load PDF file.')
-          }}
-          onSourceError={(err) => {
-            console.error('[pdf] source error', pdfPath, err)
-            setNumPages(null)
-            setError(err?.message || 'Failed to load PDF file.')
-          }}
-          className={ready ? 'flex h-full min-h-0 flex-col' : 'hidden'}
-        >
-          {ready ? children : null}
-        </Document>
+        {!error && (
+          <Document
+            key={`${pdfPath}::${loadKey}`}
+            file={pdfPath}
+            options={PDF_DOCUMENT_OPTIONS}
+            loading={null}
+            error={null}
+            onLoadSuccess={({ numPages: n }) => {
+              setError(null)
+              setNumPages(n)
+            }}
+            onLoadError={(err) => {
+              console.error('[pdf] load error', pdfPath, err)
+              setNumPages(null)
+              setError(err?.message || 'Failed to load PDF file.')
+            }}
+            onSourceError={(err) => {
+              console.error('[pdf] source error', pdfPath, err)
+              setNumPages(null)
+              setError(err?.message || 'Failed to load PDF file.')
+            }}
+            className={ready ? 'flex h-full min-h-0 flex-col' : 'hidden'}
+          >
+            {ready ? children : null}
+          </Document>
+        )}
       </div>
     </PdfContext.Provider>
   )

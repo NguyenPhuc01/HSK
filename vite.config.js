@@ -47,9 +47,10 @@ export default defineConfig({
             // PDF lớn: hiện cache ngay, nền tải lại khi online (cập nhật bản mới).
             // URL có ?v= trong books.js — bump pdfVersion khi thay file để bỏ cache cũ.
             urlPattern: ({ url }) => /\.pdf$/i.test(url.pathname),
-            handler: 'StaleWhileRevalidate',
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'hsk1-pdf',
+              cacheName: 'hsk1-pdf-v2',
+              networkTimeoutSeconds: 60,
               expiration: {
                 maxEntries: 48,
                 maxAgeSeconds: 60 * 60 * 24 * 90,
