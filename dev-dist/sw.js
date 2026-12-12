@@ -81,7 +81,7 @@ define(['./workbox-5ccb27be'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "index.html",
-    "revision": "0.rnm7klg0238"
+    "revision": "0.rc0r6u0fgd4"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -92,16 +92,16 @@ define(['./workbox-5ccb27be'], (function (workbox) { 'use strict';
   }) => /\.pdf$/i.test(url.pathname), new workbox.StaleWhileRevalidate({
     "cacheName": "hsk1-pdf",
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 4,
+      maxEntries: 48,
       maxAgeSeconds: 7776000
     }), new workbox.CacheableResponsePlugin({
       statuses: [200]
     })]
   }), 'GET');
-  workbox.registerRoute(/\/audio\/.+\.mp3$/i, new workbox.CacheFirst({
+  workbox.registerRoute(/\/(audio|exams)\/.+\.mp3$/i, new workbox.CacheFirst({
     "cacheName": "hsk1-audio",
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 120,
+      maxEntries: 140,
       maxAgeSeconds: 7776000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]
