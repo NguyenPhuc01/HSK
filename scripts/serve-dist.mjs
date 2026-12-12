@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/** Minimal static server for dist/ — no native deps (HomeDroid-friendly) */
+/** Minimal static server for dist/ — stream files, no native deps (HomeDroid-friendly) */
 import { createServer } from 'http'
-import { readFile, stat, readdir } from 'fs/promises'
+import { createReadStream } from 'fs'
+import { stat, readdir } from 'fs/promises'
 import { join, extname, resolve, sep } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -13,6 +14,7 @@ const indexFile = join(root, 'index.html')
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
@@ -40,14 +42,24 @@ function safePath(urlPath) {
   return full
 }
 
-async function sendFile(res, filePath) {
-  const data = await readFile(filePath)
+function sendFile(res, filePath, size) {
   const ext = extname(filePath).toLowerCase()
   res.writeHead(200, {
     'Content-Type': mime[ext] || 'application/octet-stream',
-    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
+    'Content-Length': size,
+    'Accept-Ranges': 'none',
+    'Cache-Control':
+      ext === '.html' || ext === '.webmanifest'
+        ? 'no-cache'
+        : 'public, max-age=31536000, immutable',
   })
-  res.end(data)
+
+  const stream = createReadStream(filePath)
+  stream.on('error', () => {
+    if (!res.headersSent) res.writeHead(500)
+    res.end()
+  })
+  stream.pipe(res)
 }
 
 async function ensureDist() {
@@ -65,6 +77,15 @@ async function ensureDist() {
     console.error(`dist contents: ${listing}`)
     throw err
   }
+
+  for (const name of ['textbook.pdf', 'workbook.pdf']) {
+    try {
+      const info = await stat(join(root, name))
+      console.log(`OK ${name} (${Math.round(info.size / 1024 / 1024)} MB)`)
+    } catch {
+      console.warn(`WARN missing ${name} in dist — PDF pages will fail`)
+    }
+  }
 }
 
 await ensureDist()
@@ -77,22 +98,34 @@ createServer(async (req, res) => {
       return
     }
 
+    let size
     try {
       const info = await stat(filePath)
-      if (info.isDirectory()) filePath = join(filePath, 'index.html')
+      if (info.isDirectory()) {
+        filePath = join(filePath, 'index.html')
+        size = (await stat(filePath)).size
+      } else {
+        size = info.size
+      }
     } catch {
-      // SPA fallback for client routes
+      const ext = extname(filePath)
+      // Missing assets (pdf/mp3/...) must 404 — do not return index.html
+      if (ext && ext !== '.html') {
+        console.error(`404 ${req.method} ${req.url} (missing file)`)
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found')
+        return
+      }
+      // SPA fallback for client routes like /read/textbook/2
       filePath = indexFile
+      size = (await stat(indexFile)).size
     }
 
-    try {
-      await sendFile(res, filePath)
-    } catch {
-      console.error(`404 ${req.method} ${req.url} -> ${filePath}`)
+    sendFile(res, filePath, size)
+  } catch (err) {
+    console.error(`404/500 ${req.method} ${req.url}`, err?.message || err)
+    if (!res.headersSent) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found')
     }
-  } catch (err) {
-    res.writeHead(500).end(String(err?.message || err))
   }
 }).listen(port, host, () => {
   console.log(`Serving ${root} at http://${host}:${port}`)
