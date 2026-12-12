@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "start": "serve -s dist -l tcp://0.0.0.0:${PORT:-3010}",
     "preview": "vite preview",
     "download-audio": "node scripts/download-audio.mjs",
     "download-textbook": "node scripts/download-textbook.mjs",
@@ -16,6 +17,7 @@
     "generate-icons": "node scripts/generate-pwa-icons.mjs"
   },
   "dependencies": {
+    "serve": "^14.2.5",
     "hanzi-writer": "^3.7.3",
     "lucide-react": "^0.542.0",
     "pinyin-pro": "^3.29.3",
