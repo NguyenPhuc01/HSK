@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /** Minimal static server for dist/ — no native deps (HomeDroid-friendly) */
 import { createServer } from 'http'
-import { readFile, stat } from 'fs/promises'
-import { join, extname } from 'path'
+import { readFile, stat, readdir } from 'fs/promises'
+import { join, extname, resolve, sep } from 'path'
 import { fileURLToPath } from 'url'
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'dist')
+const root = resolve(fileURLToPath(new URL('../dist', import.meta.url)))
 const port = Number(process.env.PORT) || 3010
 const host = process.env.HOST || '0.0.0.0'
+const indexFile = join(root, 'index.html')
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -33,19 +34,40 @@ const mime = {
 function safePath(urlPath) {
   const decoded = decodeURIComponent((urlPath || '/').split('?')[0])
   const cleaned = decoded.replace(/^\/+/, '')
-  const full = join(root, cleaned)
-  if (!full.startsWith(root)) return null
+  const full = resolve(root, cleaned || '.')
+  const rootWithSep = root.endsWith(sep) ? root : root + sep
+  if (full !== root && !full.startsWith(rootWithSep)) return null
   return full
 }
 
 async function sendFile(res, filePath) {
   const data = await readFile(filePath)
+  const ext = extname(filePath).toLowerCase()
   res.writeHead(200, {
-    'Content-Type': mime[extname(filePath).toLowerCase()] || 'application/octet-stream',
-    'Cache-Control': extname(filePath) === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
+    'Content-Type': mime[ext] || 'application/octet-stream',
+    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
   })
   res.end(data)
 }
+
+async function ensureDist() {
+  try {
+    const info = await stat(indexFile)
+    if (!info.isFile()) throw new Error('index.html is not a file')
+  } catch (err) {
+    let listing = '(unreadable)'
+    try {
+      listing = (await readdir(root)).join(', ') || '(empty)'
+    } catch {
+      listing = '(dist missing)'
+    }
+    console.error(`Missing ${indexFile}`)
+    console.error(`dist contents: ${listing}`)
+    throw err
+  }
+}
+
+await ensureDist()
 
 createServer(async (req, res) => {
   try {
@@ -59,14 +81,15 @@ createServer(async (req, res) => {
       const info = await stat(filePath)
       if (info.isDirectory()) filePath = join(filePath, 'index.html')
     } catch {
-      // SPA fallback
-      filePath = join(root, 'index.html')
+      // SPA fallback for client routes
+      filePath = indexFile
     }
 
     try {
       await sendFile(res, filePath)
     } catch {
-      res.writeHead(404).end('Not found')
+      console.error(`404 ${req.method} ${req.url} -> ${filePath}`)
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found')
     }
   } catch (err) {
     res.writeHead(500).end(String(err?.message || err))
